@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Warga - Info Batukasur RT01/06</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg-main: radial-gradient(circle at top right, #312e81 0%, #0f172a 100%);
+            --card-bg: linear-gradient(135deg, rgba(51, 65, 85, 0.6) 0%, rgba(30, 41, 59, 0.8) 100%);
+            --accent-purple: #c084fc;
+            --accent-blue: #3b82f6;
+        }
+
+        body { 
+            background: var(--bg-main); 
+            color: #fff; 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-attachment: fixed;
+        }
+
+        /* STYLE HALAMAN LOGIN */
+        .login-container {
+            max-width: 450px;
+            width: 100%;
+            padding: 2rem;
+        }
+
+        /* STYLE UTAMA DASHBOARD */
+        .sidebar {
+            width: 260px; 
+            background: rgba(15, 23, 42, 0.95);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            padding: 2rem 1.5rem; 
+            transition: all 0.3s;
+            z-index: 1040;
+            backdrop-filter: blur(10px);
+        }
+        @media (max-width: 991.98px) {
+            .sidebar { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+        }
+
+        .btn-nav {
+            display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+            color: #cbd5e1; border-radius: 14px; margin-bottom: 6px;
+            transition: all 0.3s; text-decoration: none;
+        }
+        .btn-nav:hover {
+            color: white; background: rgba(255,255,255,0.1);
+        }
+        .btn-nav.active {
+            background: linear-gradient(90deg, rgba(192, 132, 252, 0.2) 0%, transparent 100%);
+            border-left: 4px solid var(--accent-purple);
+            color: var(--accent-purple);
+            font-weight: 600;
+        }
+
+        .main-content { flex-grow: 1; padding: 2rem 3rem; }
+        
+        .card-premium {
+            background: var(--card-bg) !important;
+            border: 1px solid rgba(255,255,255,0.15) !important;
+            border-radius: 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        /* STYLE UNTUK 4 KOTAK MENU DI DASHBOARD */
+        .box-menu {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 1.5rem;
+            height: 100%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(16px);
+        }
+        .box-menu:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-purple);
+            background: rgba(255,255,255,0.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+        .box-icon {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* INPUT COLOM */
+        .form-control-premium {
+            background: rgba(255, 255, 255, 0.15) !important;
+            border: 1px solid rgba(255,255,255,0.3) !important;
+            color: white !important;
+            border-radius: 12px;
+            padding: 12px 16px;
+        }
+        .form-control-premium::placeholder {
+            color: rgba(255, 255, 255, 0.65);
+        }
+        .form-control-premium:focus {
+            border-color: var(--accent-purple) !important;
+            box-shadow: 0 0 0 0.25rem rgba(192, 132, 252, 0.3) !important;
+            background: rgba(255, 255, 255, 0.2) !important;
+        }
+
+        /* ====================================================
+           PERBAIKAN: AGAR PILIHAN SURAT (DROPDOWN) TIDAK PUTIH 
+           ==================================================== */
+        select.form-control-premium {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 1rem center !important;
+            background-size: 16px 12px !important;
+        }
+        select.form-control-premium option {
+            background-color: #0f172a !important; /* Warna gelap */
+            color: #ffffff !important; /* Teks putih */
+        }
+    </style>
+</head>
+<body class="d-flex flex-column justify-content-center align-items-center">
+
+    <!-- HALAMAN LOGIN -->
+    <div id="section-login" class="login-container">
+        <div class="card-premium p-4 text-center">
+            <h2 class="fw-bold mb-1" style="color: var(--accent-purple);">Info Batukasur Rt01/06</h2>
+            <p class="text-white-50 small mb-4">Sistem Layanan Integrasi Digital Warga</p>
+
+            <form onsubmit="handleLogin(event)">
+                <div class="mb-3 text-start">
+                    <label class="form-label small fw-semibold text-white">Nomor Induk Kependudukan (NIK)</label>
+                    <input type="text" id="loginNIK" class="form-control form-control-premium" placeholder="Masukkan NIK Anda / 'admin'" required>
+                </div>
+                <div class="mb-4 text-start">
+                    <label class="form-label small fw-semibold text-white">Kode PIN Keamanan</label>
+                    <input type="password" id="loginPIN" class="form-control form-control-premium" placeholder="Masukkan PIN Anda / 'admin'" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow" style="background: var(--accent-blue); border: none; border-radius: 12px;">
+                    <i class="bi bi-shield-check me-2"></i>Verifikasi Masuk
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- HALAMAN UTAMA DASHBOARD -->
+    <div id="section-dashboard" class="w-100 h-100 d-none" style="min-height: 100vh;">
+        <div class="d-flex min-vh-100">
+            
+            <div class="sidebar-overlay position-fixed top-0 start-0 w-100 h-100 bg-black bg-opacity-50 d-none" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+            
+            <aside class="sidebar" id="sidebarMenu">
+                <div class="d-flex justify-content-between align-items-center mb-5">
+                    <div class="brand-title fs-4 fw-bold" style="color: var(--accent-purple)">
+                        Info Batukasur <span class="badge bg-info fs-6 ms-1 text-dark">WARGA</span>
+                    </div>
+                    <button class="btn d-lg-none text-white fs-3 p-0" onclick="toggleSidebar()"><i class="bi bi-x"></i></button>
+                </div>
+                
+                <nav>
+                    <a href="#" id="nav-dashboard" class="btn-nav active" onclick="switchView('dashboard')">
+                        <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                    </a>
+                    <a href="#" id="nav-aduan" class="btn-nav" onclick="switchView('aduan')">
+                        <i class="bi bi-chat-left-text-fill"></i> Kirim Aduan
+                    </a>
+                    <a href="#" id="nav-surat" class="btn-nav" onclick="switchView('surat')">
+                        <i class="bi bi-file-earmark-text-fill"></i> Pengajuan Surat
+                    </a>
+
+                    <a href="#" class="btn-nav text-danger mt-5" onclick="handleLogout()">
+                        <i class="bi bi-box-arrow-left"></i> Keluar Sistem
+                    </a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <header class="d-flex justify-content-between align-items-center mb-5">
+                    <div class="d-flex align-items-center gap-3">
+                        <button class="btn d-lg-none p-0 border-0 fs-2 text-white" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+                        <h4 class="mb-0">Selamat Datang, <span class="fw-bold text-info" id="namaWarga">Warga RT 01 RW 06</span> 👋</h4>
+                    </div>
+                </header>
+
+                <!-- VIEW DASHBOARD (4 KOTAK + PENGUMUMAN) -->
+                <div id="view-dashboard" class="view-section">
+                    
+                    <!-- 4 KOTAK MENU -->
+                    <div class="row g-4 mb-5">
+                        <div class="col-lg-3 col-md-6">
+                            <div class="box-menu" onclick="switchView('aduan')">
+                                <div class="box-icon text-primary"><i class="bi bi-chat-dots-fill"></i></div>
+                                <h5 class="fw-bold text-white mb-2">Laporan Warga</h5>
+                                <p class="text-white-50 small mb-0">Sampaikan aspirasi & aduan lingkungan</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="box-menu" onclick="document.getElementById('pengumuman-area').scrollIntoView({behavior: 'smooth'})">
+                                <div class="box-icon text-info"><i class="bi bi-megaphone-fill"></i></div>
+                                <h5 class="fw-bold text-white mb-2">Pengumuman</h5>
+                                <p class="text-white-50 small mb-0">Informasi RT/RW terkini</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="box-menu" onclick="switchView('surat')">
+                                <div class="box-icon text-warning"><i class="bi bi-file-earmark-text-fill"></i></div>
+                                <h5 class="fw-bold text-white mb-2">Surat Digital</h5>
+                                <p class="text-white-50 small mb-0">Pengajuan surat pengantar otomatis</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="box-menu">
+                                <div class="box-icon text-success"><i class="bi bi-check-square-fill"></i></div>
+                                <h5 class="fw-bold text-white mb-2">Voting Warga</h5>
+                                <p class="text-white-50 small mb-0">Partisipasi keputusan bersama</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AREA PENGUMUMAN DI BAWAH KOTAK -->
+                    <div id="pengumuman-area">
+                        <h5 class="mb-4 d-flex align-items-center">
+                            <i class="bi bi-bell-fill me-2" style="color: var(--accent-purple)"></i> 
+                            Informasi & Pengumuman RT Terbaru
+                        </h5>
+                        <div id="pengumuman-container">
+                            <!-- Data pengumuman akan dimuat ke sini oleh JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW ADUAN -->
+                <div id="view-aduan" class="view-section" style="display: none;">
+                    <div class="d-flex align-items-center mb-4 gap-3">
+                        <button class="btn btn-outline-light rounded-circle border-0 bg-white bg-opacity-10" onclick="switchView('dashboard')"><i class="bi bi-arrow-left"></i></button>
+                        <h4 class="mb-0">Laporkan Aduan</h4>
+                    </div>
+                    
+                    <div class="card-premium p-4" style="max-width: 600px;">
+                        <h5 class="mb-4"><i class="bi bi-chat-left-text-fill me-2 text-warning"></i> Form Keluhan Lingkungan</h5>
+                        <form onsubmit="submitAduan(event)">
+                            <div class="mb-4">
+                                <label class="form-label text-white small">Tuliskan aduan atau fasilitas lingkungan yang bermasalah:</label>
+                                <textarea id="aduanIsi" class="form-control form-control-premium" rows="5" placeholder="Contoh: Lampu jalan di dekat blok C5 mati mohon diperbaiki..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-warning w-100 py-3 fw-bold text-dark shadow-sm" style="border-radius: 12px;">
+                                <i class="bi bi-send-fill me-2"></i> Kirim Aduan ke Ketua RT
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- VIEW SURAT -->
+                <div id="view-surat" class="view-section" style="display: none;">
+                    <div class="d-flex align-items-center mb-4 gap-3">
+                        <button class="btn btn-outline-light rounded-circle border-0 bg-white bg-opacity-10" onclick="switchView('dashboard')"><i class="bi bi-arrow-left"></i></button>
+                        <h4 class="mb-0">Pengajuan Surat</h4>
+                    </div>
+
+                    <div class="card-premium p-4" style="max-width: 600px;">
+                        <h5 class="mb-4"><i class="bi bi-file-earmark-text-fill me-2 text-info"></i> Form Permohonan Surat</h5>
+                        <form onsubmit="submitSurat(event)">
+                            <div class="mb-3">
+                                <label class="form-label text-white small">Nama Lengkap Pemohon</label>
+                                <input type="text" id="suratNama" class="form-control form-control-premium" placeholder="Masukkan nama sesuai KTP" required>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label text-white small">Jenis Surat Pengantar</label>
+                                <select id="suratJenis" class="form-select form-control-premium">
+                                    <option value="Surat Pengantar Domisili">Surat Pengantar Domisili</option>
+                                    <option value="Surat Keterangan Tidak Mampu (SKTM)">Surat Keterangan Tidak Mampu (SKTM)</option>
+                                    <option value="Surat Pengantar Pembuatan KTP/KK">Surat Pengantar Pembuatan KTP/KK</option>
+                                    <option value="Surat Keterangan Usaha (SKU)">Surat Keterangan Usaha (SKU)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-info w-100 py-3 fw-bold text-dark shadow-sm" style="border-radius: 12px;">
+                                <i class="bi bi-file-earmark-plus me-2"></i> Ajukan Surat ke Ketua RT
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // ====================================================
+        // PERBAIKAN: MENYIMPAN NAMA WARGA UNTUK DIKIRIM KE ADMIN
+        // ====================================================
+        let namaWargaSaatIni = "Warga";
+
+        // Logika Login
+        function handleLogin(e) {
+            e.preventDefault();
+            const nik = document.getElementById('loginNIK').value.trim();
+            const pin = document.getElementById('loginPIN').value.trim();
+
+            if (nik === 'admin' && pin === 'admin') {
+                window.location.href = 'dashboard-admin.html';
+            } else {
+                document.getElementById('section-login').classList.add('d-none');
+                document.body.className = 'd-block'; 
+                document.getElementById('section-dashboard').classList.remove('d-none');
+                
+                // Simpan nama warga ke variabel untuk digunakan saat kirim laporan
+                namaWargaSaatIni = 'Warga (' + nik + ')';
+                document.getElementById('namaWarga').textContent = namaWargaSaatIni;
+                
+                loadWargaData();
+            }
+        }
+
+        function handleLogout() {
+            window.location.reload();
+        }
+
+        function toggleSidebar(force) {
+            const sidebar = document.getElementById('sidebarMenu');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (force !== undefined) {
+                sidebar.classList.toggle('show', force);
+                overlay.classList.toggle('d-none', !force);
+            } else {
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('d-none');
+            }
+        }
+
+        // Pindah Menu Tab
+        function switchView(view) {
+            document.querySelectorAll('.view-section').forEach(v => v.style.display = 'none');
+            document.getElementById(`view-${view}`).style.display = 'block';
+            
+            document.querySelectorAll('.btn-nav').forEach(b => b.classList.remove('active'));
+            if(document.getElementById(`nav-${view}`)) {
+                document.getElementById(`nav-${view}`).classList.add('active');
+            }
+            
+            toggleSidebar(false);
+            if(view === 'dashboard') loadWargaData();
+        }
+
+        // AMBIL DATA PENGUMUMAN
+        function loadWargaData() {
+            const container = document.getElementById('pengumuman-container');
+            const listInfo = JSON.parse(localStorage.getItem('db_info') || '[]');
+
+            container.innerHTML = '';
+
+            if (listInfo.length === 0) {
+                container.innerHTML = `
+                    <div class="card-premium p-5 text-center text-white-50">
+                        <i class="bi bi-info-circle fs-1 mb-3"></i>
+                        <p class="mb-0">Belum ada pengumuman resmi yang disiarkan oleh Ketua RT/RW.</p>
+                    </div>`;
+                return;
+            }
+
+            listInfo.forEach(item => {
+                let kategoriBadge = 'bg-primary';
+                if (item.kategori.includes('Penting')) kategoriBadge = 'bg-danger';
+                if (item.kategori.includes('Kegiatan')) kategoriBadge = 'bg-success';
+                if (item.kategori.includes('Keamanan')) kategoriBadge = 'bg-warning text-dark';
+
+                container.innerHTML += `
+                    <div class="card-premium p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                            <div>
+                                <span class="badge ${kategoriBadge} px-3 py-2 rounded-pill small mb-2 d-inline-block">${item.kategori}</span>
+                                <h4 class="fw-bold text-white mb-1">${item.judul}</h4>
+                            </div>
+                            <div class="text-end">
+                                <small class="text-white-50 d-block"><i class="bi bi-calendar3 me-1"></i> ${item.tanggal}</small>
+                                <small class="text-info fw-semibold"><i class="bi bi-person-badge me-1"></i> ${item.oleh || 'Oleh: Ketua RT'}</small>
+                            </div>
+                        </div>
+                        <hr style="border-color: rgba(255,255,255,0.15)">
+                        <p class="mb-0 text-white-50" style="white-space: pre-line; line-height: 1.7; font-size: 1.05rem; color: #f8fafc !important;">
+                            ${item.isi}
+                        </p>
+                    </div>
+                `;
+            });
+        }
+
+        // KIRIM ADUAN
+        function submitAduan(e) {
+            e.preventDefault();
+            const listLaporan = JSON.parse(localStorage.getItem('db_laporan') || '[]');
+            const isiAduan = document.getElementById('aduanIsi').value.trim();
+
+            // PERBAIKAN: Sertakan "namaWargaSaatIni" agar Admin tahu siapa yang melapor
+            listLaporan.unshift({ 
+                nama: namaWargaSaatIni, 
+                isi: isiAduan, 
+                status: 'Menunggu Tindakan' 
+            });
+
+            localStorage.setItem('db_laporan', JSON.stringify(listLaporan));
+            document.getElementById('aduanIsi').value = '';
+
+            Swal.fire({
+                title: 'Aduan Terkirim!',
+                text: 'Laporan Anda telah diteruskan ke sistem Ketua RT.',
+                icon: 'success',
+                background: '#1e293b', color: '#fff', confirmButtonColor: '#3b82f6'
+            });
+            switchView('dashboard');
+        }
+
+        // PENGAJUAN SURAT
+        function submitSurat(e) {
+            e.preventDefault();
+            const listSurat = JSON.parse(localStorage.getItem('db_surat') || '[]');
+            const nama = document.getElementById('suratNama').value.trim();
+            const jenis = document.getElementById('suratJenis').value;
+
+            // Untuk surat sudah aman, karena warga mengetik namanya sendiri (variabel "nama")
+            listSurat.unshift({ nama: nama, jenisSurat: jenis, status: 'Diproses' });
+            
+            localStorage.setItem('db_surat', JSON.stringify(listSurat));
+            document.getElementById('suratNama').value = '';
+
+            Swal.fire({
+                title: 'Pengajuan Berhasil!',
+                text: 'Permohonan surat sedang menunggu tanda tangan Ketua RT.',
+                icon: 'success',
+                background: '#1e293b', color: '#fff', confirmButtonColor: '#3b82f6'
+            });
+            switchView('dashboard');
+        }
+
+        // ====================================================
+        // PERBAIKAN: AUTO-SYNC AGAR OTOMATIS TER-UPDATE
+        // ====================================================
+        window.addEventListener('storage', (e) => {
+            // Jika admin menambah pengumuman di tab sebelah, halaman warga langsung ter-update
+            if (e.key === 'db_info') loadWargaData();
+        });
+    </script>
+</body>
+</html>
